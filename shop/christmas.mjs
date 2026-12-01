@@ -2,7 +2,7 @@
    GAME GIÁ RẺ — SHARED CHRISTMAS UI MODULE
    Auto-decorates all storefronts loaded via /shop/site-menu.mjs
    ========================================================================== */
-const STYLE_HREF = '/shop/christmas.css?v=9';
+const STYLE_HREF = '/shop/christmas.css?v=10';
 
 function ensureStylesheet() {
   if (document.querySelector('link[data-xmas-css]')) return;
@@ -930,12 +930,11 @@ export function initChristmasUI() {
   function getTargetHatBox() {
     if (!logoTarget) return null;
     const rect = logoTarget.getBoundingClientRect();
-    const small = W <= 780;
     return {
-      x: rect.left + (small ? -4 : -5),
-      y: rect.top + (small ? -17 : -19),
-      w: small ? 44 : 48,
-      h: small ? 36 : 40
+      x: rect.left - rect.width * 0.104,
+      y: rect.top - rect.height * 0.395,
+      w: rect.width,
+      h: rect.height * 0.8333
     };
   }
 

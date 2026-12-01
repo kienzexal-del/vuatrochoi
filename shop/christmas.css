@@ -157,10 +157,10 @@ body.xmas-settled .xmas-garland {
 .brand .logo-santa-hat,
 .logo-santa-hat {
   position: absolute;
-  width: 48px;
-  height: 40px;
-  top: -19px;
-  left: -5px;
+  width: 100%;
+  height: 83.33%;
+  top: -39.5%;
+  left: -10.4%;
   z-index: 4;
   pointer-events: none;
   transform-origin: 54% 82%;
@@ -402,8 +402,6 @@ body.xmas-hide-decor .xmas-drawer-garland {
 @media (max-width: 780px) {
   .xmas-pine-corner { display: none; }
   .xmas-combo-decor { width: 92px; height: 42px; top: -36px; right: 14px; }
-  .brand .logo-santa-hat,
-  .logo-santa-hat { width: 44px; height: 36px; top: -17px; left: -4px; }
   .xmas-controls { left: 12px; bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-import '/shop/christmas.mjs?v=8';
+import '/shop/christmas.mjs?v=9';
 
 const drawer = document.getElementById('site-menu');
 drawer.querySelector('nav').innerHTML = "<a href=\"/games/\">Danh sách game offline</a><details class=\"package-menu\" open><summary>Chọn gói Vua Trò Chơi</summary><div class=\"package-options\"><a href=\"/buy/windows/\">Windows</a><a href=\"/buy/macos/\">macOS</a><a href=\"/buy/steam-deck/\">Steam Deck</a><a href=\"/buy/linux/\">Linux / SteamOS</a><a href=\"/mobile/\">Điện thoại - FREE</a></div></details>";

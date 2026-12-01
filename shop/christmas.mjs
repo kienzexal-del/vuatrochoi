@@ -2,7 +2,7 @@
    GAME GIÁ RẺ — SHARED CHRISTMAS UI MODULE
    Auto-decorates all storefronts loaded via /shop/site-menu.mjs
    ========================================================================== */
-const STYLE_HREF = '/shop/christmas.css?v=8';
+const STYLE_HREF = '/shop/christmas.css?v=9';
 
 function ensureStylesheet() {
   if (document.querySelector('link[data-xmas-css]')) return;
@@ -575,19 +575,23 @@ export function initChristmasUI() {
   document.body.insertAdjacentHTML('beforeend', SLEIGH_SVG);
   document.body.insertAdjacentHTML('beforeend', CORNER_PINE_SVG);
 
-  const controls = document.createElement('div');
-  controls.className = 'xmas-controls';
-  controls.setAttribute('role', 'toolbar');
-  controls.setAttribute('aria-label', 'Điều khiển hiệu ứng Giáng Sinh');
-  controls.innerHTML = `
-    <button type="button" class="xmas-ctrl-btn xmas-ctrl-btn--accent" id="xmas-replay-btn" title="Phát lại Intro Giáng Sinh">▶ Intro</button>
-    <button type="button" class="xmas-ctrl-btn xmas-pause-disc" id="xmas-pause-btn" aria-pressed="false" aria-label="Tạm dừng tuyết rơi" title="Tạm dừng / Tiếp tục tuyết rơi">⏸</button>
-  `;
-  document.body.append(controls);
-
   const sleighEl = document.getElementById('xmas-sleigh');
-  const btnReplay = document.getElementById('xmas-replay-btn');
-  const btnPause = document.getElementById('xmas-pause-btn');
+  const isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  let btnReplay = null;
+  let btnPause = null;
+  if (isLocalHost) {
+    const controls = document.createElement('div');
+    controls.className = 'xmas-controls';
+    controls.setAttribute('role', 'toolbar');
+    controls.setAttribute('aria-label', 'Điều khiển hiệu ứng Giáng Sinh');
+    controls.innerHTML = `
+      <button type="button" class="xmas-ctrl-btn xmas-ctrl-btn--accent" id="xmas-replay-btn" title="Phát lại Intro Giáng Sinh">▶ Intro</button>
+      <button type="button" class="xmas-ctrl-btn xmas-pause-disc" id="xmas-pause-btn" aria-pressed="false" aria-label="Tạm dừng tuyết rơi" title="Tạm dừng / Tiếp tục tuyết rơi">⏸</button>
+    `;
+    document.body.append(controls);
+    btnReplay = document.getElementById('xmas-replay-btn');
+    btnPause = document.getElementById('xmas-pause-btn');
+  }
 
   // 2. Wrap Logo G & mount anchored Santa Hat
   let logoTarget = null;
@@ -1090,8 +1094,8 @@ export function initChristmasUI() {
     requestAnimationFrame(frame);
   }
 
-  btnReplay.addEventListener('click', () => startIntro(true));
-  btnPause.addEventListener('click', () => {
+  btnReplay?.addEventListener('click', () => startIntro(true));
+  btnPause?.addEventListener('click', () => {
     paused = !paused;
     btnPause.setAttribute('aria-pressed', String(paused));
     btnPause.textContent = paused ? '▶' : '⏸';

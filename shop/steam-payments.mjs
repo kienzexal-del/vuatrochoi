@@ -494,6 +494,7 @@ export async function steamPaymentRoute(request, env) {
     return reply({ok: true, orders: results.map(publicSteamOrder)});
   }
   if (url.pathname === '/api/steam/checkout') {
+    await scanUpstreamStock().catch(() => {});
     if (exhaustedSlots.has(String(body.gameId))) {
       return reply({
         ok: false,
@@ -507,8 +508,10 @@ export async function steamPaymentRoute(request, env) {
         typeof body.requestId !== 'string' || !/^[\w-]{16,64}$/.test(body.requestId)) {
       return reply({ok: false, error: 'INVALID_PRODUCT'}, 400);
     }
+    // Shared offline Steam accounts: allow checkout whenever at least one account exists for this product
+    // (free slot preferred, or any existing shared account if upstream quota is still available).
     const stock = await env.STEAM_DB.prepare(
-      'SELECT s.id FROM steam_stock s WHERE s.product_id = ? AND s.order_id IS NULL AND NOT EXISTS (SELECT 1 FROM steam_stock used WHERE used.username=s.username AND used.order_id IS NOT NULL) LIMIT 1'
+      'SELECT id FROM steam_stock WHERE product_id = ? ORDER BY (order_id IS NULL) DESC, id LIMIT 1'
     ).bind(String(body.gameId)).first();
     if (!stock) return reply({ok: false, error: 'OUT_OF_STOCK'}, 409);
     const pending = await env.STEAM_DB.prepare(
@@ -530,9 +533,14 @@ export async function steamPaymentRoute(request, env) {
     ).bind(String(body.orderId || ''), owner).first();
     if (!order) return reply({ok: false}, 404);
     if (order.status === 'PAID') {
-      const stock = await env.STEAM_DB.prepare(
+      let stock = await env.STEAM_DB.prepare(
         'SELECT username AS account,password FROM steam_stock WHERE order_id=?'
       ).bind(order.orderId).first();
+      if (!stock) {
+        stock = await env.STEAM_DB.prepare(
+          'SELECT username AS account,password FROM steam_stock WHERE product_id=? ORDER BY id LIMIT 1'
+        ).bind(order.gameId).first();
+      }
       if (stock) Object.assign(order, stock);
       else order.status = 'AWAITING_STOCK';
     }

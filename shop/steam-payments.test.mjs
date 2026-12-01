@@ -63,5 +63,16 @@ test('history and credentials belong to the verified Google account across clien
     assert.equal(guard.ok,true);
     assert.equal(requestedYzid,'9041');
 
+    // Shared account reuse: even when all steam_stock rows for a product already have order_id assigned,
+    // another buyer can still checkout and receive the shared account credentials after payment.
+    const checkoutRes = await call('222', 'checkout', {gameId: '1817190', requestId: 'shared-account-test-123456'});
+    assert.equal(checkoutRes.status, 200);
+    const checkoutJson = await checkoutRes.json();
+    assert.equal(checkoutJson.ok, true);
+    db.prepare("UPDATE steam_orders SET status='PAID' WHERE id=?").run(checkoutJson.order.orderId);
+    const sharedPaid = await (await call('222', 'order', {orderId: checkoutJson.order.orderId})).json();
+    assert.equal(sharedPaid.order.status, 'PAID');
+    assert.equal(sharedPaid.order.account, 'test-account');
+
   } finally { globalThis.fetch = originalFetch; }
 });

@@ -1,0 +1,419 @@
+/* ==========================================================================
+   GAME GIÁ RẺ — SHARED CHRISTMAS UI LAYER
+   Applies across all storefronts: /games/, /rentals/, /translations/, /buy/*, /mobile/
+   ========================================================================== */
+:root {
+  --xmas-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --xmas-ease-crystal: cubic-bezier(0.16, 1, 0.3, 1);
+  --xmas-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+body {
+  isolation: isolate;
+}
+
+/* Ambient Snowfall Canvas — strictly in the sky BEHIND all product cards & text
+   so falling snowflakes NEVER cover game artwork, character faces, or titles */
+#xmas-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Opening 2s Wind-Gust & Logo Touchdown Sparkle Canvas (empties after intro) */
+#xmas-intro-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9990;
+}
+
+/* Keep storefront headers, main product grids, and footers cleanly above #xmas-bg-canvas */
+header.header {
+  position: relative;
+  z-index: 40;
+}
+main,
+footer,
+.wrapper,
+.game-hero,
+.game-panel {
+  position: relative;
+  z-index: 2;
+}
+
+/* Flying Santa Hat (horizontally flipped to match G arch) */
+#xmas-flying-hat {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 40px;
+  pointer-events: none;
+  z-index: 9995;
+  opacity: 0;
+  transform-origin: 54% 82%;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.48));
+  will-change: transform, opacity;
+}
+
+/* Sleigh & Reindeer gliding across upper sky behind hero cards */
+#xmas-sleigh {
+  position: fixed;
+  top: 92px;
+  left: 0;
+  width: 215px;
+  height: 70px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  filter: drop-shadow(0 4px 12px rgba(130, 212, 255, 0.28));
+  will-change: transform, opacity;
+}
+#xmas-sleigh.is-flying {
+  animation: xmas-sleigh-glide 8.8s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+@keyframes xmas-sleigh-glide {
+  0%   { opacity: 0; transform: translate3d(calc(100vw + 40px), 16px, 0) scale(0.88); }
+  10%  { opacity: 0.92; }
+  50%  { transform: translate3d(42vw, -10px, 0) scale(0.96); }
+  90%  { opacity: 0.88; }
+  100% { opacity: 0; transform: translate3d(-260px, -20px, 0) scale(0.84); }
+}
+
+/* ==========================================================================
+   WARM-GOLD MICRO FAIRY LIGHT SWAGS (Header & ☰ Site Menu Drawer)
+   ========================================================================== */
+.xmas-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -34px;
+  height: 36px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 25;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 750ms var(--xmas-ease-enter) 350ms, transform 750ms var(--xmas-ease-enter) 350ms;
+}
+body.xmas-settled .xmas-garland {
+  opacity: 1;
+  transform: translateY(0);
+}
+.xmas-garland svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.xmas-fairy-dot {
+  animation: xmas-fairy-twinkle var(--bulb-dur, 1.9s) ease-in-out var(--bulb-delay, 0s) infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes xmas-fairy-twinkle {
+  0%   { opacity: 0.32; transform: scale(0.78); }
+  55%  { opacity: 0.92; transform: scale(1.04); }
+  100% { opacity: 1;    transform: scale(1.16); }
+}
+
+/* Mini fairy-light swag inside ☰ site drawer */
+.site-drawer .drawer-head {
+  position: relative;
+}
+.xmas-drawer-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -22px;
+  height: 24px;
+  pointer-events: none;
+  overflow: hidden;
+}
+.xmas-drawer-garland svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   LOGO G ANCHORED SANTA HAT (Flipped left-drooping, fitted on red arch)
+   ========================================================================== */
+.brand-logo-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.brand-logo-wrap .brand-logo {
+  display: block;
+}
+.brand .logo-santa-hat,
+.logo-santa-hat {
+  position: absolute;
+  width: 48px;
+  height: 40px;
+  top: -19px;
+  left: -5px;
+  z-index: 4;
+  pointer-events: none;
+  transform-origin: 54% 82%;
+  transform: rotate(7deg) scale(0.86);
+  opacity: 0;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.48));
+  transition: opacity 280ms var(--xmas-ease-enter), transform 420ms var(--xmas-ease-enter);
+}
+.logo-santa-hat.is-landed {
+  opacity: 1;
+  transform: rotate(7deg) scale(1);
+}
+body.xmas-hide-hat .logo-santa-hat {
+  opacity: 0 !important;
+  transform: rotate(7deg) scale(0.84) !important;
+}
+
+/* ==========================================================================
+   CORNER-WRAPPING SNOW CAPS ACROSS ALL STOREFRONT CARDS
+   ========================================================================== */
+.xmas-snow-target {
+  position: relative !important;
+  overflow: visible !important;
+  z-index: 2;
+  transition:
+    border-color 900ms var(--xmas-ease-crystal),
+    box-shadow 900ms var(--xmas-ease-crystal);
+}
+.game-card.xmas-snow-target > img,
+.translation-card.xmas-snow-target > img {
+  border-radius: 15px 15px 0 0;
+}
+.featured-stage.xmas-snow-target > .featured-slide,
+.featured-stage.xmas-snow-target > .featured-media {
+  border-radius: inherit;
+  overflow: hidden;
+}
+.combo-showcase.xmas-snow-target {
+  margin-top: 34px;
+}
+.combo-showcase.xmas-snow-target .combo-card-main {
+  border-radius: 14px;
+  overflow: hidden;
+}
+.rental-package.xmas-snow-target {
+  margin-top: 36px;
+}
+.rental-package.xmas-snow-target > .rental-banner {
+  border-radius: 19px 19px 0 0;
+  overflow: hidden;
+}
+.rental-package.xmas-snow-target > .rental-detail-drawer {
+  border-radius: 0 0 19px 19px;
+}
+
+.xmas-snow-cap {
+  position: absolute;
+  top: -11px;
+  left: -5px;
+  right: -5px;
+  height: 54px;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  transform-origin: top center;
+  transform: scaleY(0.15) translateY(-4px);
+  transition:
+    opacity 680ms var(--xmas-ease-enter) var(--snow-delay, 0ms),
+    transform 760ms var(--xmas-ease-enter) var(--snow-delay, 0ms);
+  filter: drop-shadow(0 4px 7px rgba(4, 12, 24, 0.52));
+}
+.xmas-snow-cap--wide {
+  top: -12px;
+  left: -6px;
+  right: -6px;
+  height: 62px;
+}
+.xmas-snow-cap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+body.xmas-settled .xmas-snow-cap {
+  opacity: 1;
+  transform: scaleY(1) translateY(0);
+}
+body.xmas-hide-caps .xmas-snow-cap {
+  opacity: 0 !important;
+  transform: scaleY(0.15) translateY(-4px) !important;
+  transition-delay: 0ms !important;
+}
+
+/* ==========================================================================
+   SNOWFLAKE-CRYSTAL BORDER FROST (Matches reference image)
+   - Strictly hugs rounded corners & border rim (0% intrusion on product subjects)
+   - Gradually crystallizes in 3 stages when scrolling UP (lăn chuột lên)
+   ========================================================================== */
+.xmas-frost-crawl {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 11;
+}
+.xmas-frost-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Melt / resting state (gentle fade out) */
+.xmas-frost-rim {
+  opacity: 0;
+  transition: opacity 720ms ease;
+}
+.xmas-frost-corners {
+  opacity: 0;
+  transition: opacity 780ms ease;
+}
+.xmas-frost-accents {
+  opacity: 0;
+  transition: opacity 640ms ease;
+}
+
+/* Gradual crystallization when scrolling UP ("từ từ xuất hiện") */
+.xmas-snow-target.xmas-frosted {
+  border-color: rgba(182, 230, 255, 0.56) !important;
+  box-shadow:
+    0 0 18px rgba(130, 212, 255, 0.15),
+    inset 0 0 0 1px rgba(210, 242, 255, 0.22);
+}
+.xmas-snow-target.xmas-frosted > .xmas-frost-crawl .xmas-frost-rim {
+  opacity: 1;
+  transition: opacity 1150ms var(--xmas-ease-crystal) 40ms;
+}
+.xmas-snow-target.xmas-frosted > .xmas-frost-crawl .xmas-frost-corners {
+  opacity: 1;
+  transition: opacity 1750ms var(--xmas-ease-crystal) 260ms;
+}
+.xmas-snow-target.xmas-frosted > .xmas-frost-crawl .xmas-frost-accents {
+  opacity: 1;
+  transition: opacity 2150ms var(--xmas-ease-crystal) 560ms;
+}
+
+/* Winter Pine & Reindeer perched on top-right of hero/combo/checkout cards */
+.xmas-combo-decor {
+  position: absolute;
+  top: -48px;
+  right: 26px;
+  width: 122px;
+  height: 56px;
+  pointer-events: none;
+  z-index: 13;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 700ms var(--xmas-ease-enter) 500ms, transform 700ms var(--xmas-ease-enter) 500ms;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.48));
+}
+body.xmas-settled .xmas-combo-decor {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle Nordic Pine & Stag Silhouette (bottom-right corner, facing inward) */
+.xmas-pine-corner {
+  position: fixed;
+  right: 16px;
+  bottom: 10px;
+  width: 118px;
+  height: 94px;
+  pointer-events: none;
+  z-index: 9980;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 800ms var(--xmas-ease-enter) 600ms, transform 800ms var(--xmas-ease-enter) 600ms;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+}
+body.xmas-settled .xmas-pine-corner {
+  opacity: 0.92;
+  transform: translateY(0);
+}
+
+body.xmas-hide-decor .xmas-combo-decor,
+body.xmas-hide-decor #xmas-sleigh,
+body.xmas-hide-decor .xmas-pine-corner,
+body.xmas-hide-decor .xmas-garland,
+body.xmas-hide-decor .xmas-drawer-garland {
+  opacity: 0 !important;
+}
+
+/* Minimal Floating Motion Control Pill (bottom-left) */
+.xmas-controls {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(14, 23, 36, 0.88);
+  border: 1px solid rgba(130, 212, 255, 0.28);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+.xmas-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #dce9f7;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms var(--xmas-ease), transform 90ms var(--xmas-ease);
+}
+.xmas-ctrl-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.xmas-ctrl-btn:active { transform: scale(0.96); }
+.xmas-ctrl-btn--accent {
+  background: #82d4ff;
+  color: #071c2b;
+  font-weight: 700;
+}
+.xmas-ctrl-btn--accent:hover { background: #a8e3ff; }
+.xmas-pause-disc {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-color: rgba(130, 212, 255, 0.28);
+  background: rgba(25, 42, 62, 0.9);
+}
+
+@media (max-width: 780px) {
+  .xmas-pine-corner { display: none; }
+  .xmas-combo-decor { width: 92px; height: 42px; top: -36px; right: 14px; }
+  .brand .logo-santa-hat,
+  .logo-santa-hat { width: 44px; height: 36px; top: -17px; left: -4px; }
+  .xmas-controls { left: 12px; bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow-cap, .logo-santa-hat, .xmas-combo-decor, .xmas-pine-corner, .xmas-garland {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .logo-santa-hat { transform: rotate(7deg) !important; }
+  .xmas-fairy-dot { animation: none !important; opacity: 0.92 !important; }
+  .xmas-frost-rim, .xmas-frost-corners, .xmas-frost-accents { transition: none !important; }
+  #xmas-sleigh { display: none !important; }
+}

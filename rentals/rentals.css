@@ -16,6 +16,8 @@
 
 .rental-badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .rental-badge-new{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:rgba(128,216,255,.16);border:1px solid rgba(128,216,255,.4);color:#80d8ff;font-size:11px;font-weight:800;letter-spacing:.06em}
+.rental-perk{margin:2px 0;padding:10px 14px;border-radius:10px;background:rgba(128,216,255,.1);border:1px solid rgba(128,216,255,.32);color:#e6f4ff;font-size:14px;line-height:1.55}
+.rental-perk strong{color:#80d8ff}
 
 .rental-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
 .rental-actions a.rental-contact{display:inline-flex;justify-content:center;align-items:center;text-align:center;margin-top:0;min-height:48px;box-sizing:border-box}

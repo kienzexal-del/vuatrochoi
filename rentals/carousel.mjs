@@ -1,4 +1,4 @@
-import { RENTAL_PACKAGES } from '/rentals/packages.mjs?v=3';
+import { RENTAL_PACKAGES } from '/rentals/packages.mjs?v=4';
 
 function normalizeText(value) {
   return String(value || '')

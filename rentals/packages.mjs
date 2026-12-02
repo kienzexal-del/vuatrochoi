@@ -12,10 +12,6 @@ export const RENTAL_PACKAGES = {
         "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043"
       },
       {
-        "name": "The Last of Us Part II Remastered",
-        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2531310/header.jpg?t=1750959180"
-      },
-      {
         "name": "ARK: Survival Evolved",
         "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/346110/header.jpg"
       },
@@ -60,10 +56,6 @@ export const RENTAL_PACKAGES = {
       {
         "name": "ELDEN RING",
         "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043"
-      },
-      {
-        "name": "The Last of Us Part II Remastered",
-        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2531310/header.jpg?t=1750959180"
       },
       {
         "name": "ARK: Survival Evolved",

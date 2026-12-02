@@ -1788,5 +1788,186 @@ export const RENTAL_PACKAGES = {
       }
     ],
     "extraNote": ""
+  },
+  "combo31vip": {
+    "id": "combo31vip",
+    "totalCount": 31,
+    "featured": [
+      {
+        "name": "007 First Light",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/be65391533f072e79699be70ef2d47b7b2ac57ee/header_alt_assets_5.jpg?t=1796125511"
+      },
+      {
+        "name": "ELDEN RING",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg"
+      },
+      {
+        "name": "Black Myth: Wukong",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/header.jpg"
+      },
+      {
+        "name": "Red Dead Redemption 2",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg"
+      },
+      {
+        "name": "Palworld",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1623730/header.jpg"
+      },
+      {
+        "name": "MONSTER HUNTER RISE",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1446780/header.jpg"
+      },
+      {
+        "name": "Resident Evil Requiem",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3764200/ce5437442768e38eb575f205ab9397d0264017b0/header.jpg?t=1779840172"
+      },
+      {
+        "name": "Resident Evil 4",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg"
+      },
+      {
+        "name": "Resident Evil Village",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1196590/header.jpg"
+      },
+      {
+        "name": "Little Nightmares III",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1392860/header.jpg"
+      },
+      {
+        "name": "DOOM",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/379720/header.jpg"
+      },
+      {
+        "name": "DAVE THE DIVER",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1868140/header.jpg"
+      }
+    ],
+    "games": [
+      {
+        "name": "007 First Light",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/be65391533f072e79699be70ef2d47b7b2ac57ee/header_alt_assets_5.jpg?t=1796125511"
+      },
+      {
+        "name": "ELDEN RING",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg"
+      },
+      {
+        "name": "Black Myth: Wukong",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/header.jpg"
+      },
+      {
+        "name": "Red Dead Redemption 2",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg"
+      },
+      {
+        "name": "Palworld",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1623730/header.jpg"
+      },
+      {
+        "name": "MONSTER HUNTER RISE",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1446780/header.jpg"
+      },
+      {
+        "name": "Resident Evil Requiem",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3764200/ce5437442768e38eb575f205ab9397d0264017b0/header.jpg?t=1779840172"
+      },
+      {
+        "name": "Resident Evil 4",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg"
+      },
+      {
+        "name": "Resident Evil Village",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1196590/header.jpg"
+      },
+      {
+        "name": "Resident Evil 2",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/883710/header.jpg"
+      },
+      {
+        "name": "Resident Evil 3",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/952060/header.jpg"
+      },
+      {
+        "name": "Resident Evil 7 Biohazard",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/418370/header.jpg"
+      },
+      {
+        "name": "Resident Evil 5",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/21690/header.jpg"
+      },
+      {
+        "name": "Resident Evil 6",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221040/header.jpg"
+      },
+      {
+        "name": "Resident Evil Resistance",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/952070/header.jpg"
+      },
+      {
+        "name": "DOOM",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/379720/header.jpg"
+      },
+      {
+        "name": "Rise of the Tomb Raider",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391220/header.jpg"
+      },
+      {
+        "name": "The Quarry",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1577120/header.jpg"
+      },
+      {
+        "name": "ARK: Survival Evolved",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/346110/header.jpg"
+      },
+      {
+        "name": "DAVE THE DIVER",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1868140/header.jpg"
+      },
+      {
+        "name": "Project Zomboid",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/header.jpg"
+      },
+      {
+        "name": "Terraria",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/header.jpg"
+      },
+      {
+        "name": "Little Nightmares III",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1392860/header.jpg"
+      },
+      {
+        "name": "Dying Light",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/239140/header.jpg"
+      },
+      {
+        "name": "Dead Island Definitive Edition",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383150/header.jpg"
+      },
+      {
+        "name": "Age of Empires: Definitive Edition",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1017900/header.jpg"
+      },
+      {
+        "name": "Clone Drone in the Danger Zone",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/597170/header.jpg"
+      },
+      {
+        "name": "Stick Fight: The Game",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/header.jpg"
+      },
+      {
+        "name": "The Survivalists",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/897450/header.jpg"
+      },
+      {
+        "name": "Crystal Crisis",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447700/header.jpg"
+      },
+      {
+        "name": "REHAUNTED",
+        "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4538140/3634bc1eef00e4b73b2acc65e8f1b3eba8dd558a/header.jpg?t=1793480143"
+      }
+    ],
+    "extraNote": ""
   }
 };

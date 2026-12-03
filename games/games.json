@@ -514,5 +514,18 @@
     "minimum": "<strong>Tối thiểu:</strong><br><ul class=\"bb_ul\"><li>Yêu cầu vi xử lý và hệ điều hành đều chạy 64-bit<br></li><li><strong>HĐH:</strong> Windows 10+ (64 bit)<br></li><li><strong>Bộ xử lý:</strong> 6 Cores, 2.3 GHz<br></li><li><strong>Bộ nhớ:</strong> 16 GB RAM<br></li><li><strong>Đồ họa:</strong> GeForce GTX 1060<br></li><li><strong>DirectX:</strong> Phiên bản 11<br></li><li><strong>Lưu trữ:</strong> 15 GB chỗ trống khả dụng</li></ul>",
     "recommended": "<strong>Khuyến nghị:</strong><br><ul class=\"bb_ul\"><li>Yêu cầu vi xử lý và hệ điều hành đều chạy 64-bit<br></li><li><strong>HĐH:</strong> Windows 10+ (64 bit)<br></li><li><strong>Bộ xử lý:</strong> 8 Cores, 3 GHz<br></li><li><strong>Bộ nhớ:</strong> 16 GB RAM<br></li><li><strong>Đồ họa:</strong> GeForce RTX 2060<br></li><li><strong>DirectX:</strong> Phiên bản 11<br></li><li><strong>Lưu trữ:</strong> 15 GB chỗ trống khả dụng</li></ul>",
     "trailer": ""
+  },
+  {
+    "id": 1643320,
+    "name": "S.T.A.L.K.E.R. 2: Heart of Chornobyl",
+    "banner": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1643320/9c8da5440ab033af46b9c7fecfd37166479d2ea6/header.jpg?t=1793009305",
+    "genre": [
+      "Action",
+      "Adventure",
+      "RPG"
+    ],
+    "minimum": "<strong>Minimum:</strong><br><ul class=\"bb_ul\"><li><strong>OS:</strong> Windows 10 x64 / Windows 11 x64<br></li><li><strong>Processor:</strong> Intel Core i7-7700K / AMD Ryzen 5 1600X<br></li><li><strong>Memory:</strong> 16 GB RAM<br></li><li><strong>Graphics:</strong> Nvidia GeForce GTX 1060 6GB / AMD Radeon RX 580 8GB / Intel Arc A750<br></li><li><strong>Storage:</strong> 160 GB available space<br></li><li><strong>Additional Notes:</strong> Graphics Preset: LOW / Resolution: 1080p / Target FPS: 30. 16 GB Dual Channel RAM. SSD required. The listed specifications were evaluated using TSR and comparable technologies.</li></ul>",
+    "recommended": "<strong>Recommended:</strong><br><ul class=\"bb_ul\"><li><strong>OS:</strong> Windows 10 x64 / Windows 11 x64<br></li><li><strong>Processor:</strong> Intel Core i7-11700 / AMD Ryzen 7 5800X<br></li><li><strong>Memory:</strong> 32 GB RAM<br></li><li><strong>Graphics:</strong> Nvidia GeForce RTX 3070 Ti / Nvidia GeForce RTX 4070 / AMD Radeon RX 6800 XT<br></li><li><strong>Storage:</strong> 160 GB available space<br></li><li><strong>Additional Notes:</strong> Graphics Preset: HIGH / Resolution: 1440p / Target FPS: 60. 32 GB Dual Channel RAM. SSD required. The above specifications were tested with TSR, DLSS, FSR and XeSS.</li></ul>",
+    "trailer": "https://video.akamai.steamstatic.com/store_trailers/1643320/660577322/19dcb9b32cdb9cf62d51cd34e0b79e8cc43bb987/1790240404/hls_264_master.m3u8?t=1790259591"
   }
 ]

@@ -62,7 +62,10 @@ const ACCOUNT_TO_YZID = {
   'magicraft': '10371',
   'vxl557811': '13594',
   '2012510': '13594',
-  'stormgate': '13594'
+  'stormgate': '13594',
+  'C5750483': '35507',
+  '1643320': '35507',
+  'stalker_2': '35507'
 };
 
 function translateUpstreamError(rawMsg) {

@@ -1,6 +1,9 @@
 import {verifyGoogle} from './gis-sheets-worker.mjs';
 import games from '../games/games.json';
 
+// Temporarily lock Mega Combo 31 (set to false to re-enable)
+export const COMBO_31_LOCKED = true;
+
 const reply = (data, status = 200) => Response.json(data, {
   status, headers: {'Cache-Control': 'no-store'}
 });
@@ -497,6 +500,13 @@ export async function steamPaymentRoute(request, env) {
     return reply({ok: true, orders: results.map(publicSteamOrder)});
   }
   if (url.pathname === '/api/steam/checkout') {
+    if (COMBO_31_LOCKED && (body.gameId === 'combo_31' || body.gameId === 'combo')) {
+      return reply({
+        ok: false,
+        error: 'PRODUCT_LOCKED',
+        message: 'Gói Siêu Combo 31 hiện đang tạm khóa. Vui lòng chọn game khác hoặc liên hệ Admin.'
+      }, 423);
+    }
     await scanUpstreamStock().catch(() => {});
     if (exhaustedSlots.has(String(body.gameId))) {
       return reply({

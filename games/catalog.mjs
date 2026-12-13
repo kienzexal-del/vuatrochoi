@@ -70,6 +70,8 @@ const officialYoutube = {
   1245620:'E3Huy2cdih0',
   1086940:'1T22wN1LGnh'
 };
+// Temporarily lock Mega Combo 31 (set to false to re-enable)
+const COMBO_31_LOCKED = true;
 // Exactly 31 Games in the Mega Combo Account
 const comboIds = new Set([
   1659040, 1086940, 1245620, 644930, 1888930, 892970, 2531310, 2114740, 1091500, 535930,
@@ -437,15 +439,15 @@ function renderCatalog() {
   }
 
   if (query) {
-    const matchingCombo = comboGames.filter(g => g.name.toLowerCase().includes(query));
+    const matchingCombo = COMBO_31_LOCKED ? [] : comboGames.filter(g => g.name.toLowerCase().includes(query));
     const matchingSingle = singleGames.filter(g => g.name.toLowerCase().includes(query));
-    const matchesComboWord = 'gói siêu combo'.includes(query) || 'combo'.includes(query) || '31'.includes(query);
+    const matchesComboWord = !COMBO_31_LOCKED && ('gói siêu combo'.includes(query) || 'combo'.includes(query) || '31'.includes(query));
 
-    if (group !== 'single' && (matchingCombo.length > 0 || matchesComboWord)) {
+    if (!COMBO_31_LOCKED && group !== 'single' && (matchingCombo.length > 0 || matchesComboWord)) {
       nodes.push(createComboShowcase(true, matchingCombo.length > 0 ? matchingCombo : comboGames));
     }
 
-    if (group !== 'combo' && matchingSingle.length > 0) {
+    if ((COMBO_31_LOCKED || group !== 'combo') && matchingSingle.length > 0) {
       nodes.push(makeSectionHeader('Game Lẻ Steam Offline (Đồng Giá 50k)', 'Mỗi tài khoản 1 game riêng biệt, chơi vĩnh viễn'));
       matchingSingle.forEach(game => nodes.push(makeSingleCard(game)));
     }
@@ -454,7 +456,10 @@ function renderCatalog() {
       nodes.push(make('p', 'Không tìm thấy game phù hợp.', 'game-panel'));
     }
   } else {
-    if (group === 'all') {
+    if (COMBO_31_LOCKED) {
+      nodes.push(makeSectionHeader('Game Lẻ Steam Offline (Đồng Giá 50k)', 'Mỗi tài khoản 1 game riêng biệt, tải và chơi vĩnh viễn'));
+      singleGames.forEach(game => nodes.push(makeSingleCard(game)));
+    } else if (group === 'all') {
       nodes.push(createComboShowcase(false));
       nodes.push(makeSectionHeader('Game Lẻ Steam Offline (Đồng Giá 50k)', 'Mỗi tài khoản 1 game riêng biệt, tải và chơi vĩnh viễn'));
       singleGames.forEach(game => nodes.push(makeSingleCard(game)));
@@ -568,7 +573,8 @@ function trailer(game, revision, featuredPreview = false) {
 }
 
 function setupFeatured() {
-  const ids = [1888930, 2531310, 2358720, 1245620, 3321460, 2322010, 2638890, 4115450, 1938090];
+  const ids = [1888930, 2531310, 2358720, 1245620, 3321460, 2322010, 2638890, 4115450, 1938090]
+    .filter(id => !(COMBO_31_LOCKED && comboIds.has(id)));
   const featured = ids.map(id => games.find(game => game.id === id)).filter(Boolean);
   if (!featured.length) return;
 
@@ -707,7 +713,7 @@ function setupFeatured() {
 }
 
 function route() {
-  const game = games.find(item => location.hash === '#game/' + item.id);
+  const game = games.find(item => location.hash === '#game/' + item.id && !(COMBO_31_LOCKED && comboIds.has(item.id)));
   const detail = byId('game-detail');
   detail.replaceChildren();
   byId('catalog-view').hidden = Boolean(game); detail.hidden = !game;
@@ -1007,6 +1013,10 @@ export async function openDirectPaymentModal({ gameId, title, price, isCombo }) 
   };
 
   // Call API to create pending order
+  if (COMBO_31_LOCKED && (gameId === 'combo_31' || gameId === 'combo' || isCombo)) {
+    body.replaceChildren(make('p', 'Gói Siêu Combo 31 hiện đang tạm khóa. Vui lòng chọn game khác hoặc liên hệ Admin.'));
+    return;
+  }
   let order;
   let checkoutError = 'Chưa tạo được đơn hàng. Vui lòng liên hệ shop trước khi chuyển tiền.';
   try {
@@ -1020,6 +1030,8 @@ export async function openDirectPaymentModal({ gameId, title, price, isCombo }) 
       if (data && data.ok) {
         order = data.order;
       }
+    } else if (data?.error === 'PRODUCT_LOCKED') {
+      checkoutError = data.message || 'Sản phẩm này hiện đang tạm khóa. Vui lòng chọn game khác hoặc liên hệ Admin.';
     } else if (data?.error === 'OUT_OF_STOCK') {
       checkoutError = 'Game này hiện chưa có tài khoản sẵn trong kho. Vui lòng liên hệ shop để bổ sung hàng trước khi thanh toán.';
     } else if (res.status === 401) {
@@ -1281,6 +1293,11 @@ try {
   const response = await fetch(new URL('games.json', import.meta.url).pathname);
   if (!response.ok) throw new Error('Catalog unavailable');
   games = await response.json();
+  if (typeof COMBO_31_LOCKED !== 'undefined' && COMBO_31_LOCKED) {
+    const groupSelect = byId('game-group');
+    groupSelect?.querySelector?.('option[value="combo"]')?.remove();
+    if (groupSelect && groupSelect.value === 'combo') groupSelect.value = 'all';
+  }
   byId('game-search').addEventListener('input',renderCatalog);
   byId('game-group').addEventListener('change',renderCatalog);
   document.querySelector('.catalog-brand')?.addEventListener('click', (e) => {

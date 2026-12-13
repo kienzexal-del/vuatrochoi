@@ -74,5 +74,13 @@ test('history and credentials belong to the verified Google account across clien
     assert.equal(sharedPaid.order.status, 'PAID');
     assert.equal(sharedPaid.order.account, 'test-account');
 
+    // Temporarily locked combo_31 must be blocked at checkout with 423 PRODUCT_LOCKED.
+    const lockedComboRes = await call('222', 'checkout', {gameId: 'combo_31', requestId: 'locked-combo-test-123456'});
+    assert.equal(lockedComboRes.status, 423);
+    assert.equal((await lockedComboRes.json()).error, 'PRODUCT_LOCKED');
+    const lockedAliasRes = await call('222', 'checkout', {gameId: 'combo', requestId: 'locked-combo-alias-123456'});
+    assert.equal(lockedAliasRes.status, 423);
+    assert.equal((await lockedAliasRes.json()).error, 'PRODUCT_LOCKED');
+
   } finally { globalThis.fetch = originalFetch; }
 });

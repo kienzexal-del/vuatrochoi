@@ -68,7 +68,12 @@ const ACCOUNT_TO_YZID = {
   'stormgate': '13594',
   'C5750483': '35507',
   '1643320': '35507',
-  'stalker_2': '35507'
+  'stalker_2': '35507',
+  'mxe725940': '38728',
+  '3764200': '38728',
+  '1888930': '38728',
+  're9': '38728',
+  'tlou1': '38728'
 };
 
 function translateUpstreamError(rawMsg) {

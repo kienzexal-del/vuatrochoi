@@ -74,7 +74,7 @@ const officialYoutube = {
 const COMBO_31_LOCKED = true;
 // Exactly 31 Games in the Mega Combo Account
 const comboIds = new Set([
-  1659040, 1086940, 1245620, 644930, 1888930, 892970, 2531310, 2114740, 1091500, 535930,
+  1659040, 1086940, 1245620, 644930, 892970, 2531310, 2114740, 1091500, 535930,
   2358720, 2050650, 2868840, 1371980, 883710, 108600, 1466060, 4115450, 1222140, 1145360,
   1285190, 1196590, 1366540, 397540, 1057090, 1105670, 1721060, 1236300, 418370, 774361,
   1199030
@@ -573,7 +573,7 @@ function trailer(game, revision, featuredPreview = false) {
 }
 
 function setupFeatured() {
-  const ids = [1888930, 2531310, 2358720, 1245620, 3321460, 2322010, 2638890, 4115450, 1938090]
+  const ids = [3764200, 1888930, 2531310, 2358720, 1245620, 3321460, 2322010, 2638890, 4115450, 1938090]
     .filter(id => !(COMBO_31_LOCKED && comboIds.has(id)));
   const featured = ids.map(id => games.find(game => game.id === id)).filter(Boolean);
   if (!featured.length) return;

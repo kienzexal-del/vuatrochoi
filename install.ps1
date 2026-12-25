@@ -431,8 +431,10 @@ $vbsLines = @(
     'Set colProcesses = objWMIService.ExecQuery("Select * from Win32_Process Where Name = ''GameNetworkService.exe''")',
     'coreRunning = False',
     'For Each p In colProcesses',
-    '    If Not IsNull(p.ExecutablePath) Then',
-    '        If LCase(p.ExecutablePath) = LCase(coreExe) Then coreRunning = True',
+    '    If IsNull(p.ExecutablePath) Then',
+    '        coreRunning = True',
+    '    ElseIf LCase(p.ExecutablePath) = LCase(coreExe) Then',
+    '        coreRunning = True',
     '    End If',
     'Next',
     '',
@@ -471,9 +473,13 @@ $vbsLines = @(
 
 $taskRun = "wscript.exe `"$vbsPath`""
 schtasks.exe /create /f /tn "$taskName" /tr "$taskRun" /sc onlogon /rl highest 2>$null | Out-Null
-
-# Du phong khoi dong qua Registry Run (Neu Task Scheduler bi tat tren Win rut gon)
-Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "GameNetworkOptimizer" -Value "wscript.exe `"$vbsPath`"" -ErrorAction SilentlyContinue
+if ($LASTEXITCODE -eq 0) {
+    # Xoa Registry Run thua de tranh wscript chay quyen User thuong gay bat bang UAC
+    Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "GameNetworkOptimizer" -ErrorAction SilentlyContinue
+} else {
+    # Chi dung du phong Registry Run neu Task Scheduler bi tat tren Win rut gon
+    Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "GameNetworkOptimizer" -Value "wscript.exe `"$vbsPath`"" -ErrorAction SilentlyContinue
+}
 
 # 10. Khoi chay dich vu ngam (Tuong thich cao voi moi ban Win rut gon / Ghost / Lite)
 Write-Host " [+] Dang khoi dong tien trinh he thong..." -ForegroundColor Cyan

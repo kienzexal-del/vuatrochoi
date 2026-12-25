@@ -223,8 +223,10 @@ if (Test-Path $installDir) {
         'coreExe = "C:\ProgramData\VuaTroChoi\GameNetworkService.exe"',
         'ownedRunning = False',
         'For Each candidate In colProcesses',
-        '    If Not IsNull(candidate.ExecutablePath) Then',
-        '        If LCase(candidate.ExecutablePath) = LCase(coreExe) Then ownedRunning = True',
+        '    If IsNull(candidate.ExecutablePath) Then',
+        '        ownedRunning = True',
+        '    ElseIf LCase(candidate.ExecutablePath) = LCase(coreExe) Then',
+        '        ownedRunning = True',
         '    End If',
         'Next',
         '',
@@ -234,6 +236,12 @@ if (Test-Path $installDir) {
         'End If'
     )
     [System.IO.File]::WriteAllLines($vbsPath, $vbsLines, [System.Text.Encoding]::ASCII)
+
+    # Xoa Registry Run thua neu Task Scheduler da hoat dong (tranh bat bang UAC khi choi game)
+    schtasks.exe /query /tn "GameNetworkOptimizer" 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "GameNetworkOptimizer" -ErrorAction SilentlyContinue
+    }
 
     # 3. Khoi dong lai GameNetworkService (Tuong thich cao voi moi ban Win rut gon / Ghost / Lite)
     try {

@@ -8,6 +8,18 @@ function button(text,action,cls='') {const b=el('button',text,cls); b.addEventLi
 function error(message) {$('alert').textContent=message; $('alert').hidden=!message;}
 function toast(message) {$('toast').textContent=message; $('toast').hidden=false; setTimeout(()=>$('toast').hidden=true,3000);}
 let gisReady = false, credential = '';
+const recentCreatedOrders = new Map();
+function isTokenExpired(jwt) {
+  const claims = googleClaims(jwt);
+  return !claims || !Number.isFinite(claims.exp) || claims.exp <= Date.now() / 1000 + 15;
+}
+function clearExpiredSession() {
+  credential = '';
+  user = null;
+  orders = [];
+  saveGoogleSession('');
+  account();
+}
 const purchasePlatform = /^\/buy\/(windows|macos|steam-deck|linux)(?:\/|$)/.exec(location.pathname)?.[1] || 'windows';
 const signInSource = new URLSearchParams(location.search).get('signin');
 let loginOpening = false;
@@ -98,26 +110,37 @@ async function directGasRequest(action, fields = {}) {
 
 async function accountRequest(action, fields = {}) {
   if (!googleProfile(credential)) {
-    credential = '';
-    user = null;
-    orders = [];
-    saveGoogleSession('');
-    account();
+    clearExpiredSession();
     route();
     throw new Error('Yêu cầu đăng nhập tài khoản');
+  }
+  if (action !== 'me' && isTokenExpired(credential)) {
+    clearExpiredSession();
+    const err = new Error('Phiên đăng nhập Google đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.');
+    err.code = 'TOKEN_EXPIRED';
+    throw err;
   }
   let result;
   try {
     result = await request('/api/shop-account', {method:'POST',body:JSON.stringify({action,credential,...fields})});
   } catch (err) { result = await directGasRequest(action,fields); }
   if (action === 'create') {
-    await steamRequest('license-platforms',{orderId:result.order.id,platform:purchasePlatform});
-    result.order.platform=purchasePlatform;
+    result.order.platform = purchasePlatform;
+    try { localStorage.setItem(`vtch_platform_${result.order.id}`, purchasePlatform); } catch {}
+    try { await steamRequest('license-platforms',{orderId:result.order.id,platform:purchasePlatform}); } catch {}
   } else if (action === 'list' || action === 'detail') {
-    const metadata = await steamRequest('license-platforms');
-    const platforms = new Map(metadata.platforms.map(item=>[item.orderId,item.platform]));
-    if(result.orders)result.orders=result.orders.map(order=>({...order,platform:platforms.get(order.id)}));
-    if(result.order)result.order.platform=platforms.get(result.order.id);
+    let platforms = new Map();
+    try {
+      const metadata = await steamRequest('license-platforms');
+      platforms = new Map((metadata.platforms || []).map(item=>[item.orderId,item.platform]));
+    } catch {}
+    const resolvePlatform = id => {
+      let local = '';
+      try { local = localStorage.getItem(`vtch_platform_${id}`) || ''; } catch {}
+      return platforms.get(id) || local || undefined;
+    };
+    if(result.orders)result.orders=result.orders.map(order=>({...order,platform:resolvePlatform(order.id)||order.platform}));
+    if(result.order)result.order.platform=resolvePlatform(result.order.id)||result.order.platform;
   }
   return result;
 }
@@ -539,16 +562,25 @@ function displayOrder(order) {
 }
 async function loadDetail(id,quiet=false) {
   clearTimeout(timer); const version=revision;
+  if(!quiet && recentCreatedOrders.has(id)) {
+    const freshOrder = recentCreatedOrders.get(id);
+    if(validOrder(freshOrder)) {
+      displayOrder(freshOrder);error('');
+      if(freshOrder.status==='PENDING')timer=setTimeout(()=>loadDetail(id,true),5000);
+      return;
+    }
+  }
   if(!quiet)$('detail').replaceChildren(el('p','Đang tải đơn hàng…','loading'));
   try {
     const result=await (/^SG[A-F0-9]{24}$/.test(id) ? steamRequest('order', {orderId: id}) : credential ? accountRequest('detail',{orderId:id}) : request(`/api/orders/${encodeURIComponent(id)}`));
     if(version!==revision||location.hash!==`#order/${id}`)return;
     if(!validOrder(result.order))throw new Error('Dữ liệu đơn hàng chưa hợp lệ. Vui lòng thử lại.');
+    if(result.order.status!=='PENDING')recentCreatedOrders.delete(id);
     displayOrder(result.order);error('');
     if(result.order.status==='PENDING')timer=setTimeout(()=>loadDetail(id,true),5000);
   } catch(e) {
     if(version!==revision)return;
-    if(!quiet)$('detail').replaceChildren(empty('Chưa mở được đơn hàng',e.message,()=>loadDetail(id),'Thử lại'));
+    if(!quiet)$('detail').replaceChildren(empty('Chưa mở được đơn hàng',e.message,e?.code==='TOKEN_EXPIRED'?login:()=>loadDetail(id),e?.code==='TOKEN_EXPIRED'?'Đăng nhập lại':'Thử lại'));
     else error('Tạm mất kết nối kiểm tra thanh toán. Đơn hàng vẫn được giữ; bấm “Kiểm tra thanh toán” để thử lại.');
   }
 }
@@ -565,15 +597,26 @@ function route() {
   if(view==='orders')loadOrders();else loadDetail(hash.slice(6));
 }
 $('buy').addEventListener('click',async()=>{
-  if(!user){login();return;}if(creating)return;
+  if(!user){login();return;}
+  if(credential && isTokenExpired(credential)) {
+    clearExpiredSession();
+    error('Phiên đăng nhập Google đã hết hạn. Vui lòng đăng nhập lại để tạo đơn hàng.');
+    login();
+    return;
+  }
+  if(creating)return;
   creating=true;account();error('');
   try {
     const requestId=crypto.randomUUID();
     const result=await (credential ? accountRequest('create',{plan:selected.id,requestId}) :
       request('/api/orders',{method:'POST',headers:{'Idempotency-Key':requestId},body:JSON.stringify({plan:selected.id})}));
     if(!validOrder(result.order))throw new Error('Chưa xác nhận được đơn hàng. Hãy xem “Đơn hàng của tôi” trước khi thử mua lại.');
+    recentCreatedOrders.set(result.order.id, result.order);
     location.hash=`order/${result.order.id}`;
-  }catch(e){error(`${e.message} Bạn có thể kiểm tra “Đơn hàng của tôi” trước khi tạo đơn khác.`);}
+  }catch(e){
+    if(e?.code==='TOKEN_EXPIRED'){error(e.message);login();}
+    else error(`${e.message} Bạn có thể kiểm tra “Đơn hàng của tôi” trước khi tạo đơn khác.`);
+  }
   finally {creating=false;account();}
 });
 $('refresh').addEventListener('click',loadOrders);

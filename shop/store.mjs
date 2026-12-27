@@ -108,7 +108,7 @@ async function directGasRequest(action, fields = {}) {
       localStorage.setItem(`vtch_token_${data.orderId}`, data.secretToken);
       localStorage.setItem(`vtch_order_meta_${data.orderId}`, JSON.stringify({ plan: plan.id, amount: plan.price, createdAt: order.createdAt }));
     } catch(e) {}
-    return { order };
+    return { order, secretToken: data.secretToken };
   }
 
   if (action === 'detail') {
@@ -186,6 +186,17 @@ async function accountRequest(action, fields = {}) {
     result.order.platform = purchasePlatform;
     try { localStorage.setItem(`vtch_platform_${result.order.id}`, purchasePlatform); } catch {}
     try { await steamRequest('license-platforms',{orderId:result.order.id,platform:purchasePlatform}); } catch {}
+    if (result.secretToken) {
+      try {
+        await steamRequest('license-orders', {
+          orderId: result.order.id,
+          plan: result.order.plan,
+          amount: result.order.amount,
+          secretToken: result.secretToken,
+          platform: purchasePlatform
+        });
+      } catch {}
+    }
   } else if (action === 'list' || action === 'detail') {
     let platforms = new Map();
     try {
@@ -338,20 +349,60 @@ async function steamRequest(path, fields = {}) {
     body: JSON.stringify(fields)
   });
 }
+async function syncLocalLicenseOrders() {
+  if (!credential || isTokenExpired(credential)) return;
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('vtch_token_VTCH-')) keys.push(k);
+    }
+    await Promise.allSettled(keys.map(async k => {
+      const orderId = k.slice('vtch_token_'.length);
+      const secretToken = localStorage.getItem(k) || '';
+      if (!secretToken) return;
+      let meta = {};
+      try { meta = JSON.parse(localStorage.getItem(`vtch_order_meta_${orderId}`) || '{}'); } catch {}
+      let platform = 'windows';
+      try { platform = localStorage.getItem(`vtch_platform_${orderId}`) || purchasePlatform; } catch {}
+      await steamRequest('license-orders', {
+        orderId,
+        plan: meta.plan || 'lifetime',
+        amount: Number(meta.amount) || 100000,
+        secretToken,
+        platform
+      });
+    }));
+  } catch {}
+}
+
 async function loadOrders() {
   const version = revision;
   $('orders').replaceChildren(el('p', 'Đang tải đơn hàng…', 'loading'));
   $('refresh').disabled = true;
   try {
+    await syncLocalLicenseOrders();
     const results = await Promise.allSettled([
-      accountRequest('list'), steamRequest('orders')
+      steamRequest('license-orders'),
+      steamRequest('orders'),
+      accountRequest('list')
     ]);
     if (version !== revision) return;
-    const failures = results.filter(result => result.status === 'rejected');
-    if (failures.length === results.length) throw failures[0].reason;
-    orders = normalizeOrders(results.flatMap(result => result.status === 'fulfilled' ? result.value.orders || [] : []));
+    const fulfilled = results.filter(r => r.status === 'fulfilled');
+    if (!fulfilled.length) throw results[0].reason;
+    const byId = new Map();
+    for (const r of fulfilled) {
+      for (const item of (r.value.orders || [])) {
+        const prev = byId.get(item.id);
+        if (!prev || (item.status === 'PAID' && prev.status !== 'PAID') || (item.key && !prev.key)) {
+          byId.set(item.id, {...prev, ...item});
+        }
+      }
+    }
+    orders = normalizeOrders([...byId.values()]);
     showOrders();
-    error(failures.length ? 'Chưa tải đủ lịch sử từ máy chủ. Vui lòng làm mới hoặc đăng nhập lại.' : '');
+    const d1Failed = results[0].status === 'rejected' && results[1].status === 'rejected';
+    error(d1Failed ? 'Chưa tải đủ lịch sử từ máy chủ. Vui lòng làm mới hoặc đăng nhập lại.' : '');
   } catch (e) {
     if (version !== revision) return;
     orders = [];
@@ -631,7 +682,18 @@ async function loadDetail(id,quiet=false) {
   }
   if(!quiet)$('detail').replaceChildren(el('p','Đang tải đơn hàng…','loading'));
   try {
-    const result=await (/^SG[A-F0-9]{24}$/.test(id) ? steamRequest('order', {orderId: id}) : credential ? accountRequest('detail',{orderId:id}) : request(`/api/orders/${encodeURIComponent(id)}`));
+    let result;
+    if (/^SG[A-F0-9]{24}$/.test(id)) {
+      result = await steamRequest('order', {orderId: id});
+    } else if (/^VTCH-[A-Z0-9-]{1,58}$/.test(id) && credential && !isTokenExpired(credential)) {
+      try {
+        result = await steamRequest('license-order', {orderId: id});
+      } catch {
+        result = await accountRequest('detail', {orderId: id});
+      }
+    } else {
+      result = await (credential ? accountRequest('detail',{orderId:id}) : request(`/api/orders/${encodeURIComponent(id)}`));
+    }
     if(version!==revision||location.hash!==`#order/${id}`)return;
     if(!validOrder(result.order))throw new Error('Dữ liệu đơn hàng chưa hợp lệ. Vui lòng thử lại.');
     if(result.order.status!=='PENDING')recentCreatedOrders.delete(id);

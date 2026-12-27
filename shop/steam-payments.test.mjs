@@ -74,6 +74,28 @@ test('history and credentials belong to the verified Google account across clien
     assert.equal(sharedPaid.order.status, 'PAID');
     assert.equal(sharedPaid.order.account, 'test-account');
 
+    // D1-backed license_orders history & detail (cross-device key history)
+    globalThis.fetch = async (url) => {
+      if (String(url).includes('googleapis.com/oauth2/v3/certs')) return Response.json({keys: [jwk]});
+      if (String(url).includes('action=check_order')) {
+        return Response.json({success: true, status: 'PAID', orderId: 'VTCH-TEST99', amount: 100000, tier: 'lifetime', key: 'VTCH-AAAA-BBBB-CCCC'});
+      }
+      return Response.json({ok: false});
+    };
+    const saveLic = await (await call('111', 'license-orders', {
+      orderId: 'VTCH-TEST99', plan: 'lifetime', amount: 100000, secretToken: '0123456789abcdef0123456789abcdef', platform: 'windows'
+    })).json();
+    assert.equal(saveLic.ok, true);
+    const listLic = await (await call('111', 'license-orders')).json();
+    assert.equal(listLic.ok, true);
+    assert.equal(listLic.orders.length, 1);
+    assert.equal(listLic.orders[0].id, 'VTCH-TEST99');
+    assert.equal(listLic.orders[0].status, 'PAID');
+    assert.equal(listLic.orders[0].key, 'VTCH-AAAA-BBBB-CCCC');
+    assert.equal((await call('222', 'license-order', {orderId: 'VTCH-TEST99'})).status, 404);
+    const detailLic = await (await call('111', 'license-order', {orderId: 'VTCH-TEST99'})).json();
+    assert.equal(detailLic.order.key, 'VTCH-AAAA-BBBB-CCCC');
+
     // Temporarily locked combo_31 must be blocked at checkout with 423 PRODUCT_LOCKED.
     const lockedComboRes = await call('222', 'checkout', {gameId: 'combo_31', requestId: 'locked-combo-test-123456'});
     assert.equal(lockedComboRes.status, 423);

@@ -18,8 +18,48 @@ export function publicSteamOrder(row) {
   };
 }
 
-const USER_CARD = '21DVkRqH3S7KzN/QDp9MuxSTCefhYb5P0aha/vnfPnFXOa4ZpWyllsVPMqY33Au0XjnqvRj1mb/sZmTQnee4fA==';
+const USER_CARD = 'v2.vlNJUOlkuwpi92MtRWvRqzLoNsC8z%2F02kcf4S7V9kGqecQqee99Ic8%2Bq5CcHEt7AX9aW%2FvG0orQ6vvs3Tnm9zA%3D%3D';
+const UPSTREAM_TOKEN = '2af6277dc0091a0f492b10be6e868522674a68558bbe6bb56f7f67b858c909cb';
+const UPSTREAM_COOKIE = `userCard=${USER_CARD}; token=${UPSTREAM_TOKEN}`;
 const UPSTREAM_ENDPOINT = 'https://a.zuhaox.cn/addons/cms/api/getEmail';
+const LICENSE_GAS_URL = 'https://script.google.com/macros/s/AKfycbzsJ4SvFtnCRROeB3SZHNcq65oReT-wlBQJlwF9eG4WUsDI9cJT4JuXLLuH9Y6TYZdRJg/exec';
+const LICENSE_BANK = { bank: 'MB', account: '0000125042003', name: 'NGUYEN VAN KIEN' };
+const LICENSE_PLANS = { trial_1: 10000, trial_3: 20000, trial_7: 50000, lifetime: 100000 };
+
+async function hydrateLicenseOrder(row) {
+  let status = 'PENDING';
+  let key = '';
+  let amount = Number(row.amount) || LICENSE_PLANS[row.plan] || 100000;
+  let plan = Object.hasOwn(LICENSE_PLANS, row.plan) ? row.plan : 'lifetime';
+  try {
+    const res = await fetch(
+      `${LICENSE_GAS_URL}?action=check_order&orderId=${encodeURIComponent(row.order_id)}&token=${encodeURIComponent(row.secret_token)}`,
+      { signal: AbortSignal.timeout(8000) }
+    );
+    const data = await res.json().catch(() => null);
+    if (data && (data.success || data.status === 'UNDERPAID')) {
+      status = String(data.status || 'PENDING').toUpperCase();
+      if (data.key) key = String(data.key);
+      if (Number(data.amount) > 0) amount = Number(data.amount);
+      if (data.tier && Object.hasOwn(LICENSE_PLANS, data.tier)) plan = data.tier;
+      else if (amount === 10000) plan = 'trial_1';
+      else if (amount === 20000) plan = 'trial_3';
+      else if (amount === 50000) plan = 'trial_7';
+      else if (amount === 100000) plan = 'lifetime';
+    }
+  } catch {}
+  const createdAt = row.created_at?.includes('T') ? row.created_at : String(row.created_at || '').replace(' ', 'T') + 'Z';
+  return {
+    id: row.order_id,
+    plan,
+    amount,
+    status,
+    createdAt: Number.isFinite(Date.parse(createdAt)) ? createdAt : new Date().toISOString(),
+    key,
+    platform: row.platform || 'windows',
+    payment: LICENSE_BANK
+  };
+}
 
 const ACCOUNT_TO_YZID = {
   'Qingning0115': '9746',
@@ -122,7 +162,7 @@ export async function scanUpstreamStock(force = false) {
     const res = await fetch('https://a.zuhaox.cn/', {
       signal: controller.signal,
       headers: {
-        'Cookie': `userCard=${USER_CARD}`,
+        'Cookie': UPSTREAM_COOKIE,
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
       }
     });
@@ -272,7 +312,7 @@ async function handleSteamGuard(request, env) {
       signal: controller.signal,
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        'Cookie': `userCard=${USER_CARD}`,
+        'Cookie': UPSTREAM_COOKIE,
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
       },
       body: new URLSearchParams({ yzid: yzidKey }).toString()
@@ -497,6 +537,37 @@ export async function steamPaymentRoute(request, env) {
       'SELECT order_id AS orderId,platform FROM license_platforms WHERE owner=?'
     ).bind(owner).all();
     return reply({ok: true, platforms: results});
+  }
+  if (url.pathname === '/api/steam/license-orders') {
+    if (body.orderId !== undefined) {
+      const oid = String(body.orderId || '').trim().toUpperCase();
+      const token = String(body.secretToken || '').trim();
+      const platform = ['windows','macos','steam-deck','linux'].includes(body.platform) ? body.platform : 'windows';
+      const plan = Object.hasOwn(LICENSE_PLANS, body.plan) ? body.plan : 'lifetime';
+      const amount = Number.isSafeInteger(Number(body.amount)) && Number(body.amount) > 0 ? Number(body.amount) : LICENSE_PLANS[plan];
+      if (!/^VTCH-[A-Z0-9-]{1,58}$/.test(oid) || !/^[a-f0-9]{16,64}$/i.test(token)) {
+        return reply({ok: false, error: 'INVALID_LICENSE_ORDER'}, 400);
+      }
+      await env.STEAM_DB.prepare(
+        'INSERT INTO license_orders(order_id,owner,plan,amount,secret_token,platform) VALUES(?,?,?,?,?,?) ON CONFLICT(order_id) DO NOTHING'
+      ).bind(oid, owner, plan, amount, token.toLowerCase(), platform).run();
+      return reply({ok: true, saved: true});
+    }
+    const {results} = await env.STEAM_DB.prepare(
+      'SELECT order_id,plan,amount,secret_token,platform,created_at FROM license_orders WHERE owner=? ORDER BY created_at DESC LIMIT 25'
+    ).bind(owner).all();
+    const hydrated = await Promise.all((results || []).map(hydrateLicenseOrder));
+    return reply({ok: true, orders: hydrated});
+  }
+  if (url.pathname === '/api/steam/license-order') {
+    const oid = String(body.orderId || '').trim().toUpperCase();
+    if (!/^VTCH-[A-Z0-9-]{1,58}$/.test(oid)) return reply({ok: false}, 400);
+    const row = await env.STEAM_DB.prepare(
+      'SELECT order_id,plan,amount,secret_token,platform,created_at FROM license_orders WHERE order_id=? AND owner=?'
+    ).bind(oid, owner).first();
+    if (!row) return reply({ok: false}, 404);
+    const order = await hydrateLicenseOrder(row);
+    return reply({ok: true, order});
   }
   if (url.pathname === '/api/steam/orders') {
     const {results} = await env.STEAM_DB.prepare(

@@ -67,6 +67,12 @@ async function directGasRequest(action, fields = {}) {
   if (action === 'list') {
     const res = await fetch(`${API_URL}?action=my_orders&id_token=${encodeURIComponent(credential)}`);
     const data = await res.json();
+    if (data?.status === 'UNAUTHORIZED') {
+      clearExpiredSession();
+      const err = new Error('Phiên đăng nhập Google đã hết hạn. Vui lòng đăng nhập lại để xem đơn hàng và lấy key.');
+      err.code = 'TOKEN_EXPIRED';
+      throw err;
+    }
     if (!data || !data.success) throw new Error(data?.message || 'Không thể tải danh sách đơn.');
     const orders = (data.orders || []).map(o => ({
       id: o.orderId,
@@ -83,6 +89,12 @@ async function directGasRequest(action, fields = {}) {
     const plan = plans.find(p => p.id === fields.plan) || selected;
     const res = await fetch(`${API_URL}?action=create_order&tier=${encodeURIComponent(plan.id)}&amount=${plan.price}&id_token=${encodeURIComponent(credential)}`);
     const data = await res.json();
+    if (data?.status === 'UNAUTHORIZED') {
+      clearExpiredSession();
+      const err = new Error('Phiên đăng nhập Google đã hết hạn. Vui lòng đăng nhập lại để tạo đơn hàng.');
+      err.code = 'TOKEN_EXPIRED';
+      throw err;
+    }
     if (!data || !data.success) throw new Error(data?.message || 'Không thể tạo đơn hàng.');
     const order = {
       id: data.orderId,
@@ -94,15 +106,52 @@ async function directGasRequest(action, fields = {}) {
     };
     try {
       localStorage.setItem(`vtch_token_${data.orderId}`, data.secretToken);
+      localStorage.setItem(`vtch_order_meta_${data.orderId}`, JSON.stringify({ plan: plan.id, amount: plan.price, createdAt: order.createdAt }));
     } catch(e) {}
     return { order };
   }
 
   if (action === 'detail') {
-    const result = await directGasRequest('list');
-    const order = result.orders.find(item => item.id === fields.orderId);
-    if (!order) throw new Error('Không tìm thấy đơn hàng trong tài khoản này.');
-    return {order: {...order, payment: BANK_CONFIG}};
+    let savedToken = '';
+    let savedMeta = null;
+    try {
+      savedToken = localStorage.getItem(`vtch_token_${fields.orderId}`) || '';
+      const rawMeta = localStorage.getItem(`vtch_order_meta_${fields.orderId}`);
+      if (rawMeta) savedMeta = JSON.parse(rawMeta);
+    } catch {}
+
+    const tryCheckOrderByToken = async () => {
+      if (!savedToken) return null;
+      const res = await fetch(`${API_URL}?action=check_order&orderId=${encodeURIComponent(fields.orderId)}&token=${encodeURIComponent(savedToken)}`);
+      const data = await res.json();
+      if (!data || (!data.success && data.status !== 'UNDERPAID')) return null;
+      const amount = Number(data.amount) || Number(savedMeta?.amount) || 100000;
+      const planId = plans.find(p => p.id === data.tier || p.name === data.tier || p.price === amount)?.id || savedMeta?.plan || 'lifetime';
+      return {
+        order: {
+          id: data.orderId || fields.orderId,
+          plan: planId,
+          amount,
+          status: data.status || 'PENDING',
+          createdAt: savedMeta?.createdAt || new Date().toISOString(),
+          key: data.key || '',
+          payment: BANK_CONFIG
+        }
+      };
+    };
+
+    try {
+      const result = await directGasRequest('list');
+      const order = result.orders.find(item => item.id === fields.orderId);
+      if (order) return {order: {...order, payment: BANK_CONFIG}};
+    } catch (listErr) {
+      const byToken = await tryCheckOrderByToken().catch(() => null);
+      if (byToken) return byToken;
+      throw listErr;
+    }
+    const byToken = await tryCheckOrderByToken().catch(() => null);
+    if (byToken) return byToken;
+    throw new Error('Không tìm thấy đơn hàng trong tài khoản này.');
   }
 
   throw new Error('Hành động không hợp lệ');
@@ -114,7 +163,16 @@ async function accountRequest(action, fields = {}) {
     route();
     throw new Error('Yêu cầu đăng nhập tài khoản');
   }
-  if (action !== 'me' && isTokenExpired(credential)) {
+  if (action === 'detail' && isTokenExpired(credential)) {
+    let hasLocalToken = false;
+    try { hasLocalToken = Boolean(localStorage.getItem(`vtch_token_${fields.orderId}`)); } catch {}
+    if (!hasLocalToken) {
+      clearExpiredSession();
+      const err = new Error('Phiên đăng nhập Google đã hết hạn. Vui lòng đăng nhập lại để xem đơn hàng và lấy key.');
+      err.code = 'TOKEN_EXPIRED';
+      throw err;
+    }
+  } else if (action !== 'me' && action !== 'detail' && isTokenExpired(credential)) {
     clearExpiredSession();
     const err = new Error('Phiên đăng nhập Google đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.');
     err.code = 'TOKEN_EXPIRED';
@@ -297,7 +355,8 @@ async function loadOrders() {
   } catch (e) {
     if (version !== revision) return;
     orders = [];
-    $('orders').replaceChildren(empty('Chưa tải được lịch sử', e.message, loadOrders, 'Thử lại'));
+    const needLogin = e?.code === 'TOKEN_EXPIRED';
+    $('orders').replaceChildren(empty('Chưa tải được lịch sử', e.message, needLogin ? login : loadOrders, needLogin ? 'Đăng nhập lại' : 'Thử lại'));
     error(e.message);
   } finally {
     $('refresh').disabled = false;

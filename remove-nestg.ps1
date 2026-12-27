@@ -315,11 +315,12 @@ foreach ($fallback in @('C:\Program Files (x86)\Steam', 'D:\Steam', 'D:\Game\Ste
     }
 }
 
-# Classic Windows System32 proxy DLL names that Valve NEVER ships in Steam root
+# Classic Windows System32 proxy DLL names & known CN Steam injector DLLs that Valve NEVER ships in Steam root
 $proxyDlls = @(
     'hid.dll', 'version.dll', 'winmm.dll', 'xinput1_4.dll', 'xinput1_3.dll',
     'dwmapi.dll', 'wsock32.dll', 'dinput8.dll', 'lpk.dll', 'uxtheme.dll',
-    'wtsapi32.dll', 'netapi32.dll', 'iphlpapi.dll', 'winhttp.dll', 'dxgi.dll'
+    'wtsapi32.dll', 'netapi32.dll', 'iphlpapi.dll', 'winhttp.dll', 'dxgi.dll',
+    'cloud_redirect.dll', 'OpenSteamTool.dll', 'steamtools.dll', 'GreenLuma_2024_x86.dll', 'GreenLuma_2024_x64.dll'
 )
 
 $steamCleaned = 0
@@ -356,6 +357,20 @@ foreach ($sDir in $steamPaths) {
         if ($cfgText -match 'BootStrapperInhibitAll|nestg|Inhibit') {
             Quarantine-File -FilePath $steamCfg -Reason 'steam.cfg blocking Steam updates/repair' | Out-Null
             $steamCleaned++
+        }
+    }
+
+    # 5c2. Check OpenSteamTool / SteamTools plugin folder (config\stplug-in)
+    $stPluginDir = Join-Path $sDir 'config\stplug-in'
+    if (Test-Path -LiteralPath $stPluginDir) {
+        Ensure-BackupDir
+        $destPlugin = Join-Path $BackupDir 'stplug-in'
+        try {
+            Move-Item -LiteralPath $stPluginDir -Destination $destPlugin -Force -ErrorAction Stop
+            Write-Log "  [QUARANTINED] $stPluginDir -> $destPlugin (OpenSteamTool/SteamTools Lua plugin dir)" 'Yellow'
+            $steamCleaned++
+        } catch {
+            Write-Log "  [WARN] Could not move $stPluginDir : $($_.Exception.Message)" 'Red'
         }
     }
 
